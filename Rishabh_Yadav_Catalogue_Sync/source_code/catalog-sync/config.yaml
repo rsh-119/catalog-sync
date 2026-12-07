@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# catalog-sync configuration
+# Everything that is business-specific lives here, so the code never needs
+# editing when column names, thresholds or vocabulary change.
+# ---------------------------------------------------------------------------
+
+# Column-name aliases. Headers are matched case/space/punctuation-insensitively,
+# so "Delivered Qnty", "delivered_qty" and "Delivered Quantity" all resolve.
+product_columns:
+  name:        [parent_product_name, product name, product]
+  variant:     [child_product_name, variant, variant name]
+  item_code:   [item_code, sku, item code]
+  sale_price:  [price, sale price, selling price]
+  mrp:         [mrp_price, mrp]
+  stock:       [stock, stock quantity, stock qty]
+  pack_qty:    [quantity, pack quantity, pack size]
+  pack_unit:   [unit, uom]
+
+farmer_columns:
+  name:        [product name, product, item name]
+  category:    [product category, category]
+  ordered:     [ordered quantity, ordered qty, ordered qnty]
+  delivered:   [delivered qnty, delivered quantity, delivered qty]
+  unit:        [unit, uom]
+  pack_size:   [pack size]
+  pack_count:  [count of pack, pack count, no of packs]
+  sale_price:  [sale price, selling price, price]
+  mrp:         [mrp, mrp price]
+
+# Matching thresholds (scores are 0-1).
+matching:
+  auto_accept: 0.80        # score needed to update without review
+  review_floor: 0.55       # below this the farmer row is reported as unmatched
+  min_margin: 0.08         # best must beat the runner-up family by this much
+  fuzzy_token_ratio: 85    # per-word spelling tolerance (rapidfuzz ratio)
+  pack_tolerance: 0.10     # +-10% when comparing pack sizes (weight/volume)
+  estimated_weight_tolerance: 0.15  # for "Piece" variants sold by approx weight
+
+# How Delivered Quantity is added to stock.
+#   packs     -> Delivered / Pack Size (= the extract's "Count of Pack"), because
+#                catalogue stock is counted in sellable packs. 2 kg of capsicum
+#                delivered in 250 g packs adds 8 to stock.
+#   delivered -> add the raw Delivered Quantity as-is.
+stock_mode: packs
+
+# Colour updated cells in the output so changes are easy to audit (values of
+# all other cells are never touched either way).
+highlight_changes: true
+
+# Words that describe quality/marketing rather than the product itself.
+stopwords: [natural, organic, fresh, desi, premium, homemade, traditional,
+  traditionally, made, the, and, for, with, from, of, a, an, approx, pc, pcs,
+  piece, pieces, kg, gm, g, gms, gram, grams, ltr, l, ml, offer, discounted,
+  day, after, delivery, weekly, tue, fri, pre, order, till, refund, glass, jar,
+  return, rs, "on", copy, naturally, grown, ripen]
+
+# Regional / alternate names. Each list is one concept; the first entry is the
+# canonical word. Multi-word phrases are allowed.
+synonyms:
+  - [spinach, palak]
+  - [mint, pudina]
+  - [cauliflower, phool gobhi, phool gobi, gobhi phool]
+  - [cabbage, patta gobhi, band gobhi]
+  - [capsicum, shimla mirch, bell pepper]
+  - [beetroot, beet, chukandar]
+  - [banana, kela, bananas]
+  - [papaya, papita]
+  - [okra, bhindi, lady finger, ladyfinger]
+  - [potato, aloo, alu]
+  - [tomato, tamatar]
+  - [onion, pyaz, pyaaz, kanda]
+  - [ginger, adrak]
+  - [garlic, lehsun, lahsun]
+  - [coriander, dhaniya, dhania, cilantro]
+  - [fenugreek, methi]
+  - [bottle gourd, lauki, ghiya]
+  - [ridge gourd, turai, tori, jhingi]
+  - [bitter gourd, karela]
+  - [brinjal, baingan, eggplant]
+  - [drumstick, moringa, sahjan]
+  - [guava, amrood]
+  - [lettuce, salad patta]
+  - [cucumber, kheera, khira]
+  - [carrot, gajar]
+  - [radish, mooli]
+  - [pumpkin, kaddu]
+  - [sweet potato, shakarkandi]
+  - [colocasia, arbi]
+  - [peas, matar]
+
+# Manual decisions from earlier review rounds. Key = farmer product name
+# (case-insensitive). Value = catalogue item_code to force, or SKIP to ignore.
+# Fill these in from the "Manual Review" sheet and re-run.
+overrides: {}
+#  "Rose Apple": 22000
+#  "Beetroot Ooty": SKIP
